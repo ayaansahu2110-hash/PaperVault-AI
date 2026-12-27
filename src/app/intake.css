@@ -1,0 +1,251 @@
+.tabs,
+.tabs button,
+.drop,
+.wave,
+.level,
+.tree button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chosen,
+.upload-icon {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--surface));
+  color: var(--accent);
+}
+.tree button:hover,
+.drop.drag {
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--surface));
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tabs {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 5px;
+  margin-bottom: 24px;
+}
+.tabs button {
+  transition: none;
+  touch-action: manipulation;
+  justify-content: center;
+  flex: 1;
+  color: var(--muted);
+  font-weight: 550;
+  padding: 12px 4px;
+  border-radius: 10px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 2px 6px #18214119;
+  color: var(--accent);
+}
+.drop {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 310px;
+  text-align: center;
+  padding: 24px;
+  cursor: pointer;
+  border-radius: 15px;
+  background: linear-gradient(155deg, #818cf80a, #6366f10d);
+  border: 2px dashed #818cf888;
+  overflow-wrap: anywhere;
+}
+.drop:hover,
+.drop:focus-within {
+  border-color: var(--color-primary);
+}
+.drop strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.drop small {
+  color: var(--muted);
+  margin-top: 10px;
+}
+.upload-icon {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 22px;
+  margin-bottom: 14px;
+  outline: 7px solid #6366f10a;
+}
+.upload-icon svg {
+  width: 34px;
+  height: 34px;
+}
+.scan {
+  display: grid;
+  place-items: center;
+  width: 195px;
+  height: 235px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--canvas) center/contain no-repeat;
+  position: relative;
+  color: var(--accent);
+}
+.scan:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-primary);
+  box-shadow: 0 -10px 22px 5px #818cf899;
+  animation: scan 1.3s infinite alternate;
+}
+@keyframes scan {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+.wave {
+  color: var(--accent);
+  gap: 3px;
+}
+.wave i {
+  width: 3px;
+  height: 29px;
+  border-radius: 6px;
+  background: currentColor;
+  animation: pulsebar 0.55s ease-in-out infinite alternate;
+}
+@keyframes pulsebar {
+  to {
+    transform: scaleY(0.15);
+  }
+}
+.library {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.tree {
+  padding: 13px;
+  position: sticky;
+  top: 90px;
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+}
+.tree button {
+  width: 100%;
+  padding: 10px 7px;
+  font-size: 13px;
+  text-align: left;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.tree small {
+  margin-left: auto;
+  font: 12px var(--font-mono);
+  color: var(--muted);
+}
+.tree .branch {
+  font-size: 12px;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+.tree .branch:not(.chosen) {
+  color: var(--muted);
+}
+.pin {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.Easy {
+  --tone: var(--color-easy);
+}
+.Medium {
+  --tone: var(--color-medium);
+}
+.Hard {
+  --tone: var(--color-hard);
+}
+.question {
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.question .token,
+.level {
+  background: var(--canvas);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.level {
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--ink);
+  font-weight: 550;
+  gap: 6px;
+}
+.question details[open] summary svg {
+  transform: rotate(180deg);
+}
+.edit label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.edit label > * {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: var(--ink);
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  .library {
+    grid-template-columns: 225px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .library {
+    display: block;
+  }
+  .tree {
+    position: static;
+    max-height: 255px;
+    margin-bottom: 14px;
+  }
+  .tabs button {
+    flex-direction: column;
+    font-size: 11px;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .question {
+    padding: 15px;
+  }
+  .drop {
+    min-height: 245px;
+  }
+  .scan {
+    height: 130px;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave i,
+  .scan:after {
+    animation: none;
+  }
+}
+.s4 {
+  --tone: var(--muted);
+}

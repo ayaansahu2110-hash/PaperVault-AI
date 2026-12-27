@@ -1,0 +1,13 @@
+node_modules/
+.test-build/
+cache/
+output/*.png
+.next/
+.netlify/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store

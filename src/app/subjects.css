@@ -1,0 +1,111 @@
+.subject-dialog {
+  margin: auto;
+  width: min(554px, calc(100vw - 24px));
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ink);
+  padding: clamp(16px, 4vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 20px 64px #02061738;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.subject-dialog::backdrop {
+  background: #02061780;
+  backdrop-filter: blur(3px);
+}
+.subject-dialog input,
+.chapter-input input {
+  width: 100%;
+  min-width: 0;
+  background: var(--canvas);
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.subject-dialog small {
+  display: block;
+  color: var(--muted);
+}
+.subject-dialog .swatch {
+  height: 28px;
+  width: 28px;
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 50%;
+}
+.swatch[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.subject-dialog button {
+  cursor: pointer;
+}
+.subject-dialog .dot,
+.subject-line .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+  flex: none;
+}
+.subject-line {
+  border-inline-start: 3px solid var(--subject-color);
+  padding-inline-start: 10px;
+  overflow-wrap: anywhere;
+}
+.subject-line .dot {
+  margin-right: 6px;
+}
+.add-subject {
+  justify-content: center;
+  border: 1px dashed var(--active-line);
+  border-radius: 10px;
+  padding: 10px;
+  color: var(--accent);
+}
+.tile,
+.tree button,
+.pick,
+nav a,
+.subject,
+.subject-dialog button,
+.chapter-input {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tree button svg,
+nav a svg,
+nav a i {
+  flex-shrink: 0;
+}
+.tree .add-subject {
+  margin-top: 12px;
+}
+.subject-dialog form,
+.subject-dialog fieldset,
+.subject-dialog label,
+.subject-dialog input {
+  min-width: 0;
+  max-width: 100%;
+}
+.subject-dialog .style-options button {
+  font-size: 13px;
+}
+.subject-heading {
+  border-bottom: 3px solid var(--subject-color);
+  padding-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .subject-heading {
+    border-color: black;
+  }
+}

@@ -1,0 +1,114 @@
+.source-cards {
+  display: grid;
+  gap: 10px;
+}
+.source-cards .pick {
+  font-size: 14px;
+}
+.style-panel {
+  display: grid;
+  gap: 18px;
+  border: 1px solid var(--line);
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: 16px;
+  background: var(--canvas);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.style-panel fieldset,
+.style-panel > * {
+  min-width: 0;
+}
+.style-panel fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.style-panel legend {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 650;
+  padding-right: 10px;
+}
+.style-panel p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.style-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.style-options button {
+  border-radius: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 550;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  max-width: 100%;
+}
+.style-options button[aria-pressed="true"] {
+  background: var(--active-bg);
+  color: var(--accent);
+  border-color: var(--color-primary);
+}
+.style-options button:disabled {
+  opacity: 0.55;
+}
+.style-options button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+.style-panel label {
+  min-width: 0;
+}
+.style-panel select,
+.style-panel input:not([type="checkbox"]) {
+  display: block;
+  margin-top: 5px;
+  min-width: 0;
+  width: 100%;
+  background: var(--surface);
+}
+.source-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  vertical-align: middle;
+  margin: 4px 6px;
+  font-size: 11px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.source-tags span {
+  border: 1px solid var(--active-line);
+  color: var(--accent);
+  background: var(--active-bg);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.style-summary {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media print {
+  .source-tags span {
+    background: white;
+    border: 1px solid #555;
+    color: black;
+  }
+  .source-tags {
+    font-size: 8pt;
+  }
+  .style-summary {
+    color: black;
+  }
+}

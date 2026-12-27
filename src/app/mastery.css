@@ -1,0 +1,115 @@
+:is(.demo-bar, .progress-summary) {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+  padding: 15px 20px;
+}
+:is(.demo-bar, .progress-summary) .btn {
+  font-size: 13px;
+  padding: 10px 14px;
+}
+.mastery {
+  margin-top: 24px;
+  padding: 22px;
+}
+.mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.mastery-grid h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.heat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  border-radius: 10px;
+  padding: 12px 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--heat) 12%, var(--surface));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--heat) 30%, var(--surface));
+}
+.heat.easy {
+  --heat: var(--color-easy);
+}
+.heat.medium {
+  --heat: var(--color-medium);
+}
+.heat.hard {
+  --heat: var(--color-hard);
+}
+.heat b {
+  font-family: var(--font-mono);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.heat svg {
+  flex-shrink: 0;
+}
+button.heat:hover {
+  color: var(--ink);
+  border-color: var(--heat);
+  background: color-mix(in srgb, var(--heat) 20%, var(--surface));
+}
+.review-response {
+  background: color-mix(in srgb, var(--color-hard) 8%, var(--surface));
+  border-radius: 10px;
+  padding: 12px;
+  white-space: pre-wrap;
+}
+.tree .review-folder {
+  margin-bottom: 6px;
+}
+.review-folder svg {
+  color: var(--color-hard);
+}
+@media (max-width: 760px) {
+  :is(.demo-bar, .progress-summary) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    padding: 14px;
+    gap: 10px;
+  }
+  :is(.demo-bar, .progress-summary) .btn {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .mastery {
+    padding: 15px;
+  }
+  .mastery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .heat {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 9px;
+    font-size: 12px;
+  }
+  .heat span {
+    grid-column: 1/-1;
+  }
+  .heat b {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  :is(.demo-bar, .progress-summary) {
+    min-height: 150px;
+  }
+  .progress-summary .btn {
+    align-self: end;
+  }
+}
