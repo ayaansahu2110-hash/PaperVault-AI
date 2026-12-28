@@ -66,8 +66,10 @@ export function FolderTree({
                 }}
               >
                 <Folder size={16} style={{ color: "var(--tone)" }} />
-                {s}
-                <small>{group.length}</small>
+                <span className="min-w-0 truncate break-normal" title={s}>
+                  {s}
+                </span>
+                <small className="shrink-0">{group.length}</small>
               </button>
             </div>
             {open && (

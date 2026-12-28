@@ -16,10 +16,21 @@ A student who wants to revise refraction may have to search through months of wo
 
 PaperVault brings questions, model answers and common mistakes together by subject, chapter and topic. The vault supports Classes 8–12 and starts with 38 questions across five grades, including 18 Class 10 questions.
 
+## PaperVault Study Coach
+
+Open **Ask Coach** at the lower left and try **Solve 4x + 2 = 18**. In Coach Mode, try the clue before choosing **Show worked solution**. Select **Add to My Vault** to create a question in its subject folder. Duplicate questions link to the existing item. Signed-in workspaces use the normal Supabase sync.
+
+Attach, paste or drop a printed English question as PNG, JPEG or WebP (up to 5 MB and 24 megapixels). Photos over 1.5 MB are compressed in the browser. PaperVault processes photos on its own server using Tesseract. Inspect the detected text for OCR errors before saving. The coach handles up to five questions per page. Its deterministic solver covers selected algebra, electricity and reference questions. Unverified answers stay empty for review.
+
+The revision starter uses up to three chapter summaries from Needs Review. The last 12 turns are scoped to the tab and workspace in session storage. **Clear Chat** removes that history and leaves saved Vault items intact. Photos are excluded from history. The widget pauses throughout an active timed exam, including when you leave the runner. This is a study aid, not remote proctoring.
+
+The `/api/assistant` route needs a running PaperVault server and no third-party model key. A shared sliding window allows 25 requests per hour per network per warm process, including OCR uploads. For multiple server instances, also enforce a shared limit at the edge.
+
 ## Features
 
 | Feature | What students can do |
 | --- | --- |
+| Study Coach | Ask for hints, solve supported problems from typed text or a photo, save to the Vault and revise from Needs Review. |
 | Smart intake | Import PDFs, images, text or voice notes and review automatic sorting. |
 | Vault | Search 16 chapters, try progressive hints, explore the Knowledge Map and back up or restore questions. |
 | Paper builder | Choose chapters and difficulty for 20, 40 or 80 marks or 1–80 questions. |
@@ -91,7 +102,7 @@ In **Take Test**, choose Foundation for recall, Board Standard for two-step appl
 
 **PYQ and book labels describe style.** These original exercises are not verified past questions or textbook excerpts. Offline generation uses parameterized templates and can repeat exercise types. A shared link includes the paper, answers, styles and custom book name. Avoid entering personal details. See [prompt design](docs/PROMPT_DESIGN.md#paper-generation).
 
-The 20, 40 and 80 mark presets allow 30, 90 and 180 minutes. Custom papers allow 2.25 minutes per mark, rounded up. The map drill lasts ten minutes. Internal choice pairs equal-mark questions in the same chapter in Sections C and D. Saving and exiting keeps the original deadline. Automatic scoring checks objective answers, final numeric results, compatible units, root sets and common formula forms. Timed exams hide coaching and marking rubrics. After submission, compare longer explanations with the solution and adjust partial credit in the report. Accuracy measures the percentage of fully correct questions. The score includes partial marks. These are practice estimates, not official board grades.
+The 20, 40 and 80 mark presets allow 30, 90 and 180 minutes. Custom papers allow 2.25 minutes per mark, rounded up. The map drill lasts ten minutes. Internal choice pairs equal-mark questions in the same chapter in Sections C and D. Saving and exiting keeps the original deadline. Automatic scoring checks objective answers, final numeric results, labelled quantities, root sets and common formula forms. Omitted units are accepted for known quantities. Explicit units must agree after conversion. The local grader scores labelled subparts and recognises specific reasoning patterns in generated rubrics. Unfamiliar phrasing may need manual review. Timed exams hide coaching and marking rubrics. After submission, compare longer explanations with the solution and adjust partial credit in the report. Accuracy measures the percentage of fully correct questions. The score includes partial marks. These are practice estimates, not official board grades.
 
 ## Tech stack
 
@@ -122,7 +133,7 @@ Without keys, PDF.js, English Tesseract OCR and deterministic rules cover text, 
 3. Enable the Email provider. In **Authentication → URL Configuration**, set the site URL and allow `http://localhost:3000/auth/callback` plus the exact deployed URL ending in `/auth/callback`. Restart the dev server. For hosting, set the same variables before building and redeploy.
 4. Open [/login](http://localhost:3000/login) or **Sign In / Create Account**. Sign up, confirm the email in the same browser if prompted, and choose your name, class, board and favorite books. Class sets the initial paper builder selection.
 
-**Optional Google sign-in.** Follow the [Supabase Google setup](https://supabase.com/docs/guides/auth/social-login/auth-google). Register the Supabase provider callback with Google, enter the Google OAuth client ID and secret in Supabase Auth, enable Google, then set `NEXT_PUBLIC_SUPABASE_GOOGLE_ENABLED=true` and rebuild. Leave the flag off until configured.
+**Optional Google sign-in.** Follow the [Supabase Google setup](https://supabase.com/docs/guides/auth/social-login/auth-google). Register the Supabase provider callback with Google, enter the Google OAuth client ID and secret in Supabase Auth, and enable Google. Allow the app’s `/auth/callback` URL in Supabase. PaperVault checks provider availability at sign-in, so no separate build flag is needed.
 
 **Storage and recovery.** The server renders the guest workspace immediately. Signed-in students start with a separate empty vault or load their own snapshot. **Migrate Guest Data to My Account** copies uploaded questions and completed practice from the current guest workspace. It skips starter batches, synthetic attempts and existing IDs. The original guest copy remains on the device. On shared devices, only import your own work.
 
@@ -165,13 +176,13 @@ node --import tsx tests/release.cjs
 
 Leave server keys unset for these checks. The browser suite uses Playwright Core and installed Microsoft Edge. Set `BROWSER_CHANNEL=chrome` to use installed Chrome. `TEST_URL` overrides the default origin of `http://127.0.0.1:3000`. Set `QA_OUTPUT` to a local directory for screenshots and a generated PDF. Use a disposable local instance. The suite uses an isolated profile with synthetic inputs and does not need account credentials.
 
-The database test runs the actual schema in PGlite with two synthetic identities. For the account browser test, build separately with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3092`, `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_local_fixture` and Google disabled. Start that local server and run `node tests/accounts.mjs`. The test intercepts Auth and PostgREST calls and never creates external users. Remove the fixture settings and rebuild before publishing.
+The database test runs the actual schema in PGlite with two synthetic identities. For the account browser test, build separately with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3092`, `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_local_fixture`. Start that local server and run `node tests/accounts.mjs`. Use `TEST_URL=http://localhost:3000` for the fixture. The test intercepts Auth and PostgREST calls, exercises Google provider availability, PKCE, onboarding and sign-out, and never creates external users. A simulated Google redirect cannot verify the hosted OAuth credentials. Remove the fixture settings and rebuild before publishing.
 
 The readiness test checks the dashboard and vault without JavaScript, a missing route, the demo and live benchmark, the engine explanation, and a targeted retry from the graph. The polish suite switches themes without reload, checks independent workspaces and keyboard navigation, and simulates a bottom-right Netlify badge at 375×812 and 1440×900. The browser matrix covers 375px, 768px and 1440px in both themes. The checks below include earlier functional QA as well as automated regression coverage.
 
 | Flow | Verified result |
 | --- | --- |
-| Logic | All 55 local tests passed, including a sweep of offline MCQs for duplicate choices. Three additional no-key intake API tests passed against the production server. |
+| Logic | 69/69 local tests passed, including Study Coach OCR, Vault saving and a sweep of offline MCQs for duplicate choices. Three additional no-key intake API tests passed against the production server. |
 | Subjects | Desktop and mobile tests covered creating a subject, selecting custom chapters and books, generating an exam, reviewing a multilingual sample, renaming and moving records, and displaying a Hindi paper. |
 | Hosted Supabase | An admin-confirmed synthetic student signed in from two independent browsers. The second restored the Class 10 CBSE profile, favorite book, Robotics folder and question. Signing out restored the separate guest vault. Email delivery and Google OAuth were outside this check. |
 | Release scenarios | At 1440×900 and 375×812, the offline run covered a personalized French folder, Class 12 Accountancy with TS Grewal, Class 10 HOTS and the 2022–2026 pattern window. A seeded timed exam scored the three written responses at 2/2, 3/3 and 5/5 and rejected two wrong choices. |

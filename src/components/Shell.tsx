@@ -37,6 +37,7 @@ import {
 import { activeSubjects, subjectStyle } from "@/lib/subjects";
 import { type Vault } from "@/lib/types";
 import { seedData } from "@/lib/seedData";
+import { StudyCoachWidget } from "./assistant/StudyCoachWidget";
 import { JudgeTour } from "./ui/JudgeTour";
 import {
   activeWorkspace,
@@ -210,8 +211,10 @@ function Workspace({ children }: ShellProps) {
               className={params.get("subject") === s ? "active" : ""}
             >
               <i className="dot" style={subjectStyle(s, data.subjects)} />
-              {s}
-              <span className="ml-auto text-xs text-muted vault-count">
+              <span className="min-w-0 truncate break-normal" title={s}>
+                {s}
+              </span>
+              <span className="ml-auto shrink-0 text-xs text-muted vault-count">
                 {data?.questions.filter((q) => q.subject === s).length}
               </span>
             </Link>
@@ -292,7 +295,7 @@ function Workspace({ children }: ShellProps) {
           )}
           <AccountButton open={openAccount} />
         </header>
-        <main className="pb-24">
+        <main className="pb-28 lg:pb-24">
           <context.Provider
             value={{
               mode,
@@ -318,6 +321,7 @@ function Workspace({ children }: ShellProps) {
               </p>
             )}
             {children}
+            <StudyCoachWidget />
           </context.Provider>
         </main>
         {(dialog || (account.phase === "onboarding" && path !== "/login")) && (

@@ -1,8 +1,7 @@
 import { sharedAllowance } from "@/lib/rateLimit";
 import { subjectName } from "@/lib/subjects";
 import { z } from "zod";
-import path from "node:path";
-import { createWorker } from "tesseract.js";
+import { readImage } from "@/lib/ocr";
 import { parseLocal, sample } from "@/lib/ai";
 
 const input = z.object({
@@ -26,23 +25,6 @@ const input = z.object({
 });
 const fail = (error: string, status = 422) =>
   Response.json({ error }, { status });
-async function readImage(data: string) {
-  const worker = await createWorker("eng", 1, {
-    langPath: path.join(
-      process.cwd(),
-      "node_modules",
-      "@tesseract.js-data",
-      "eng",
-      "4.0.0_best_int",
-    ),
-    cacheMethod: "none",
-  });
-  try {
-    return (await worker.recognize(Buffer.from(data, "base64"))).data.text;
-  } finally {
-    await worker.terminate();
-  }
-}
 export function GET() {
   return Response.json({ provider: null });
 }
@@ -88,7 +70,7 @@ export async function POST(req: Request) {
           "The scan limit for this network has been reached. Paste the text or try again later.",
           429,
         );
-      text = await readImage(data);
+      text = await readImage(Buffer.from(data, "base64"));
     } catch {
       return fail(
         "Could not read the image. Try a clearer PNG or paste the text.",

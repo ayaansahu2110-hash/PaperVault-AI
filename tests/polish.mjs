@@ -31,7 +31,7 @@ try {
         const f = document.createElement("iframe");
         f.id = "nl-badge-frame";
         f.style.cssText =
-          "position:fixed;bottom:0;right:0;width:175px;height:80px;z-index:2147483647";
+          "position:fixed;bottom:0;right:0;width:197px;height:64px;z-index:2147483647";
         document.body.append(f);
       });
     const clearance = async (selector) => {
@@ -53,6 +53,34 @@ try {
       }, selector);
       assert.deepEqual(info, [], selector + " overlaps badge");
     };
+    const checkCaret = async (selector) => {
+      const style = await p.locator(selector).evaluate((el) => {
+        const css = getComputedStyle(el);
+        return [
+          css.appearance,
+          css.whiteSpace,
+          css.backgroundImage.includes("svg"),
+          parseFloat(css.paddingRight) >= 32,
+        ];
+      });
+      assert.deepEqual(style, ["none", "nowrap", true, true]);
+    };
+    await go("/upload");
+    await badge();
+    if (width === 375) {
+      assert.ok(
+        await p
+          .locator("main")
+          .evaluate(
+            (el) => parseFloat(getComputedStyle(el).paddingBottom) >= 112,
+          ),
+      );
+      await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    }
+    await btn("Auto-sort questions").evaluate((el) =>
+      el.setAttribute("data-check-sort", "true"),
+    );
+    await clearance("[data-check-sort]");
     await go("/login");
     await btn("Continue as Guest / Judge Demo").click();
     await p.waitForURL(base + "/");
@@ -68,6 +96,21 @@ try {
     await btn("Load Demo Student History").waitFor();
     await go("/vault");
     await badge();
+    await checkCaret('select[aria-label="Question type"]');
+    assert.equal(
+      await p
+        .locator(".library")
+        .evaluate(
+          (el) =>
+            el.getBoundingClientRect().right <= innerWidth &&
+            document.documentElement.scrollWidth <= innerWidth,
+        ),
+      true,
+    );
+    assert.equal(
+      await p.locator('input[accept=".json,application/json"]').count(),
+      1,
+    );
     const getColors = () =>
       p.evaluate(() =>
         [
@@ -131,6 +174,7 @@ try {
       if (i === 4) {
         await btn("Preview board paper").click();
         await p.waitForSelector(".sheet");
+        await checkCaret(".paper-fields select");
         const heights = await p
           .locator(".paper-fields :is(input,select)")
           .evaluateAll((es) => es.map((e) => e.offsetHeight));

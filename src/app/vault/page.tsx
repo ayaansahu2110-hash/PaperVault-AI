@@ -170,7 +170,7 @@ function Library({
               </Link>
             </div>
           )}
-          <div className="library">
+          <div className="library min-w-0 max-w-full overflow-x-clip">
             <FolderTree
               reviewing={reviewing}
               reviewCount={review.length}
@@ -219,7 +219,7 @@ function Library({
                       <select
                         className={
                           "whitespace-nowrap min-w-0 w-full " +
-                          (i === 2 ? "pr-9 type-select" : "")
+                          (i === 2 ? "appearance-none pr-9 type-select" : "")
                         }
                         key={label}
                         aria-label={label}

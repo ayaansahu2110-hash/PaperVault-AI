@@ -40,16 +40,18 @@ function isLegacyAnonKey(key: string) {
   }
 }
 
+const ocrAssets = [
+  "./node_modules/@tesseract.js-data/eng/4.0.0_best_int/*",
+  "./node_modules/tesseract.js/src/**/*",
+  "./node_modules/tesseract.js-core/*",
+];
 const config: NextConfig = {
   devIndicators: false,
   serverExternalPackages: ["tesseract.js"],
   outputFileTracingIncludes: {
     "/api/pdf-worker": ["./node_modules/pdfjs-dist/build/pdf.worker.min.mjs"],
-    "/api/ingest": [
-      "./node_modules/@tesseract.js-data/eng/4.0.0_best_int/*",
-      "./node_modules/tesseract.js/src/**/*",
-      "./node_modules/tesseract.js-core/*",
-    ],
+    "/api/ingest": ocrAssets,
+    "/api/assistant": ocrAssets,
   },
   experimental: { cpus: 2 },
 };

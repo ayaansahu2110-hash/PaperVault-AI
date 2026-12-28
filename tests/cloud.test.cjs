@@ -54,7 +54,18 @@ test("PostgreSQL row policies isolate profiles, vaults, attempts and uploads and
   const read = async (owner) =>
     (await db.query("select read_workspace($1) as data", [owner])).rows[0].data;
   await as(alice);
-  const vault = withDemoHistory(seedData(), Date.now());
+  const { saveCapture } = require("../src/lib/coach.ts");
+  const { detectQuestions } = require("../src/lib/coachEngine.ts");
+  const [capture] = detectQuestions("Solve 5x + 2 = 47", {
+    classLevel: 9,
+    board: "ICSE",
+    activeSubjects: ["Mathematics"],
+  });
+  const vault = saveCapture(
+    withDemoHistory(seedData(), Date.now()),
+    capture,
+    true,
+  );
   const { createSubject } = require("../src/lib/subjects.ts");
   vault.subjects = [
     ...vault.subjects,
@@ -70,6 +81,8 @@ test("PostgreSQL row policies isolate profiles, vaults, attempts and uploads and
   assert.deepEqual(snapshot.profile, { ...student, subjects: vault.subjects });
   assert.deepEqual(snapshot.vault.subjects, vault.subjects);
   assert.equal(snapshot.vault.attempts.length, 4);
+  assert.equal(snapshot.vault.questions[0].answer, "x = 9");
+  assert.equal(snapshot.vault.batches[0].name, "Study Coach photo");
   assert.deepEqual(
     snapshot.vault.questions.map((q) => q.id),
     vault.questions.map((q) => q.id),
@@ -118,7 +131,7 @@ test("PostgreSQL row policies isolate profiles, vaults, attempts and uploads and
   await save(alice, first, crypto.randomUUID(), emptyVault());
   assert.equal((await read(alice)).vault.questions.length, 0);
   await as(bob);
-  assert.equal((await read(bob)).vault.questions.length, 38);
+  assert.equal((await read(bob)).vault.questions.length, vault.questions.length);
 });
 test("migration copies guest uploads once without demo content", () => {
   const g = withDemoHistory(seedData());

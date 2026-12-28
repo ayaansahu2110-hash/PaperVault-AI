@@ -49,6 +49,12 @@ The paper planner allocates slots by marks, chapter and difficulty. For an 80-ma
 
 ## Evaluation, Testing & Benchmarks (20%)
 
+### Personal study support
+
+PaperVault Study Coach turns a typed doubt or a printed question photo into a study prompt. Students can start with a hint, try the next step themselves and open a worked solution for supported questions. The server uses English OCR, local parsing and deterministic rules. If it cannot verify an answer, it says so. One click saves the question in the right Vault folder and checks for duplicates.
+
+The revision starter uses the student’s unresolved mistakes to suggest what to practise next. Chat pauses during active timed exams. Conversations stay in the browser tab, and signed-in students can sync saved questions through the same Supabase workspace.
+
 ### Reproducible engineering evidence
 
 Select **Impact & Eval → Run Live Parser Benchmark**. The browser runs ten fixed, developer-labelled inputs through the application's local parser, question conversion and duplicate detection. Judges can expand each input and inspect the expected and observed results. The test uses a temporary collection and needs no API key.
@@ -65,7 +71,7 @@ Select **Impact & Eval → Run Live Parser Benchmark**. The browser runs ten fix
 
 These cases include mixed-topic messages, a wrapped formula, a diagram instruction and similar numbers with different decimal placement. They are a visible regression set. The diagram case measures extraction of the written instruction only. The result does not estimate accuracy on unfamiliar scans or demonstrate improved learning.
 
-The 55 local tests cover extraction, negative benchmark controls, blueprint totals, filtering, scoring, independence, review routing and backup migration. The browser suite exercises the six principal pages in both themes at 375, 768 and 1440 pixels, the non-modal tour and print isolation. The reproducible commands are in the README.
+**69/69 automated tests passed** with `npm test`. Coverage includes Study Coach photo extraction and Vault saving, grading, Accountancy classification, benchmark controls, blueprint totals, review routing, cloud access controls and backup migration. The browser suite exercises the six principal pages in both themes at 375, 768 and 1440 pixels, the non-modal tour and print isolation. The reproducible commands are in the README.
 
 ### Class 10 pilot plan
 

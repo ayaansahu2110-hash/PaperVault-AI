@@ -8,9 +8,10 @@ import {
   BookOpen,
   Cloud,
   LogOut,
+  LoaderCircle,
   UserRoundPen,
 } from "lucide-react";
-import { config, googleEnabled } from "@/lib/supabase/config";
+import { config } from "@/lib/supabase/config";
 import { browserClient } from "@/lib/supabase/client";
 import { boards, profileSchema } from "@/lib/supabase/workspace";
 import { useAccount } from "./AccountProvider";
@@ -97,22 +98,41 @@ export function AccountPanel({ close }: { close?: () => void }) {
 }
 function AuthForm({ done }: { done: () => void }) {
   const [signup, switchMode] = useState(false),
-    [busy, working] = useState(false),
+    [busy, working] = useState<"google" | "email" | null>(null),
     [message, inform] = useState("");
   const params = useSearchParams();
   async function authenticate(form?: FormData) {
     const db = browserClient();
-    if (!db || busy) return;
-    working(true);
+    if (!db || !config || busy) return;
+    let leaving = false;
+    working(form ? "email" : "google");
     inform("");
     try {
       const redirectTo = location.origin + "/auth/callback";
       if (!form) {
+        // The SDK redirects even for a disabled provider. Check before leaving.
+        const settings = await fetch(new URL("/auth/v1/settings", config.url), {
+          headers: { apikey: config.key },
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!settings.ok) throw Error();
+        if (!(await settings.json()).external?.google) {
+          inform(
+            "Google sign-in isn’t enabled in Supabase yet. Use email or continue as a guest.",
+          );
+          return;
+        }
         const { error } = await db.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo },
+          options: {
+            redirectTo,
+            scopes: "https://www.googleapis.com/auth/userinfo.email",
+            queryParams: { prompt: "select_account" },
+          },
         });
         if (error) throw error;
+        leaving = true;
         return;
       }
       const input = {
@@ -137,7 +157,7 @@ function AuthForm({ done }: { done: () => void }) {
           : "Could not connect. Try again or continue as a guest.",
       );
     } finally {
-      working(false);
+      if (!leaving) working(null);
     }
   }
   return (
@@ -152,7 +172,7 @@ function AuthForm({ done }: { done: () => void }) {
           devices.
         </p>
       </div>
-      {params.get("error") === "callback" && (
+      {["callback", "oauth_failed"].includes(params.get("error") ?? "") && (
         <p role="alert">
           This link couldn’t be verified. Try signing in again in the same
           browser.
@@ -204,8 +224,8 @@ function AuthForm({ done }: { done: () => void }) {
                 placeholder={signup ? "At least 8 characters" : "Your password"}
               />
             </label>
-            <button className="btn" disabled={busy}>
-              {busy
+            <button className="btn" disabled={!!busy}>
+              {busy === "email"
                 ? "Connecting…"
                 : signup
                   ? "Create Account"
@@ -214,21 +234,18 @@ function AuthForm({ done }: { done: () => void }) {
             </button>
           </form>
           {message && <p role="status">{message}</p>}
-          <span
-            title={
-              googleEnabled
-                ? undefined
-                : "Google sign-in has not been configured"
-            }
+          <button
+            type="button"
+            className="quiet w-full"
+            disabled={!!busy}
+            aria-busy={busy === "google"}
+            onClick={() => void authenticate()}
           >
-            <button
-              className="quiet w-full"
-              disabled={!googleEnabled || busy}
-              onClick={() => void authenticate()}
-            >
-              Continue with Google
-            </button>
-          </span>
+            {busy === "google" && (
+              <LoaderCircle className="animate-spin" size={16} aria-hidden />
+            )}
+            Continue with Google
+          </button>
         </>
       ) : (
         <div className="account-note">
@@ -259,7 +276,7 @@ function Personalize({
   const [subjects, setSubjects] = useState(
     snapshot?.vault.subjects ?? defaultSubjects,
   );
-  const name = user?.user_metadata.full_name;
+  const name = user?.user_metadata.full_name || user?.user_metadata.name;
   return (
     <form
       className="account-panel"

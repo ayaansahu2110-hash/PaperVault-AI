@@ -6,6 +6,7 @@
 @import "./mastery.css";
 @import "./feedback.css";
 @import "./tour.css";
+@import "./coach.css";
 @custom-variant dark (&:where(.dark,.dark *));
 @theme {
   --font-sans: var(--inter), sans-serif;
@@ -707,7 +708,7 @@ nav a.active .vault-count {
     white-space: nowrap;
     line-height: normal;
   }
-  select.type-select {
+  .workspace select.type-select {
     padding-left: 8px;
     padding-right: 2.25rem;
     appearance: none;

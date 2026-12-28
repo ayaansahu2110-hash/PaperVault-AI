@@ -1,4 +1,4 @@
-import { equivalent, writtenCredit } from "./answerMatch";
+import { equivalent, writtenCredit, hasErrorRubric } from "./answerMatch";
 import type { Exam, Question, Attempt } from "./types";
 // Keep signs, decimal points, units and case significant in equations.
 function normalize(s: string) {
@@ -28,6 +28,8 @@ function grade(q: Question, raw: string, self?: number) {
   const answer = normalize(solution(q)),
     given = normalize(raw);
   if (!answer) return 0;
+  if (!q.options?.length && hasErrorRubric(q))
+    return writtenCredit(q, answer, given);
   if (given === answer) return q.marks;
   if (q.options?.length) return 0;
   return equivalent(q, answer, given)

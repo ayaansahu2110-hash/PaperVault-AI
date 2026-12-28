@@ -68,6 +68,15 @@ export function Architecture() {
         <strong>{stages[active][1]}</strong>
         <p className="mt-1">{stages[active][2]}</p>
       </div>
+      <div className="bg-canvas p-4 rounded-xl mt-4">
+        <h3>PaperVault Study Coach</h3>
+        <p className="text-muted mt-1">
+          A typed question or photo goes to the PaperVault server for English
+          OCR and local parsing. The coach gives hints first, then worked steps
+          for supported questions. One click saves a question to the Vault.
+          Revision tips use unresolved mistakes. Chat pauses during timed exams.
+        </p>
+      </div>
       <div className="flex gap-3 mt-6">
         <ShieldCheck className="shrink-0 text-easy" />
         <div>

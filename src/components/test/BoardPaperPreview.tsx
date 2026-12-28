@@ -126,7 +126,10 @@ export function BoardPaperPreview({
           </label>
           <label>
             Class
-            <select className="whitespace-nowrap" {...field("grade")}>
+            <select
+              className="type-select appearance-none pr-8 whitespace-nowrap"
+              {...field("grade")}
+            >
               {[8, 9, 10, 11, 12].map((g) => (
                 <option key={g}>{g}</option>
               ))}

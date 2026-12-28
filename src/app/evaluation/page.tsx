@@ -205,6 +205,9 @@ export default function Evaluation() {
           . The student app uses deterministic rules and templates.
         </p>
       </section>
+      <footer className="mt-6 text-xs text-muted font-mono">
+        PaperVault AI · Build {process.env.NEXT_PUBLIC_APP_VERSION || "2026.2"}
+      </footer>
     </div>
   );
 }

@@ -38,18 +38,23 @@ export function Prompt({ q }: { q: Question }) {
           <MathText text={q.casePassage} />
         </span>
       )}
+      {q.casePassage && " "}
       {q.assertionReason && (
         <span className="block mb-2">
           <b>Assertion (A) </b>
           <MathText text={q.assertionReason.assertion} />
-          <br />
-          <b>Reason (R) </b>
-          <MathText text={q.assertionReason.reason.trim()} />
+          {"\n"}
+          <span className="block">
+            <b>Reason (R) </b>
+            <MathText text={q.assertionReason.reason.trim()} />
+          </span>
         </span>
       )}
       {q.assertionReason && " "}
       <MathText
-        text={q.prompt.trim().replace(/([.!?])(?=[A-Z][a-z]+\b)/g, "$1 ")}
+        text={q.prompt
+          .trim()
+          .replace(/([.!?])(?=[A-Z][a-z]+\b|\([a-z]\))/g, "$1 ")}
       />
     </span>
   );

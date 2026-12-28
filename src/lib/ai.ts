@@ -20,7 +20,7 @@ export const sample = `Class 10 • Mixed practice
 type Rule = [RegExp, Subject, string, string, string];
 const schoolRules: Rule[] = [
   [
-    /journal entr|ledger|trial balance|debit|creditor|balance sheet|partner(?:ship|.s capital)|goodwill|depreciation|current ratio/i,
+    /\b(?:accountancy|journalis(?:e|ing|ed)|journaliz(?:e|ing|ed)|journal entr(?:y|ies)|ledger|trial balance|carriage (?:in|out)wards?|(?:purchased|sold) goods|(?:on )?credit(?:ors?)?|debit|balance sheet|partnership|partner.s capital|goodwill|depreciation|current ratio|cash book|brs|bank reconciliation|bills? of exchange|share capital|debentures?|ratio analysis)\b/i,
     "Accountancy",
     "Journal Entries",
     "Double entry",
@@ -128,7 +128,13 @@ function schoolRule(
       ["Geography", "History", "Political Science"].includes(name))
   ) {
     const chapters: [RegExp, string][] = [
+      [/journalis|journaliz|journal entr/i, "Journal Entries"],
       [/trial balance/i, "Trial Balance"],
+      [/bank reconciliation|\bbrs\b/i, "Bank Reconciliation"],
+      [/cash book/i, "Cash Book"],
+      [/depreciation/i, "Depreciation"],
+      [/bills? of exchange/i, "Bills of Exchange"],
+      [/debenture|share capital/i, "Company Accounts"],
       [/ledger/i, "Ledger"],
       [/partner|goodwill/i, "Partnership Fundamentals"],
       [/\bratio\b|balance sheet/i, "Financial Ratios"],
@@ -510,7 +516,13 @@ export function parseLocal(
     );
     const rule =
       schoolRule(questionText, active, header) ??
-      rules.find(([pattern]) => pattern.test(questionText));
+      rules.find(([pattern]) => pattern.test(questionText)) ??
+      // Currency alone is weak evidence. Give explicit subject rules priority.
+      (!header &&
+      /(?:₹|\bRs\.)\s*\d/i.test(questionText) &&
+      !/profit|discount|interest|percentage|cost price/i.test(questionText)
+        ? schoolRules[0]
+        : undefined);
     const marks = Number(
       line.match(markPattern)?.[1] ||
         match?.marks ||

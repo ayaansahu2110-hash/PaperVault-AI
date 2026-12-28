@@ -308,7 +308,7 @@ export default function Upload() {
                 {error}
               </p>
             )}
-            <div className="flex flex-wrap gap-4 justify-between items-center mt-6">
+            <div className="flex flex-wrap gap-4 items-center mt-6 lg:pr-56">
               <p className="text-muted text-xs max-w-sm leading-5">
                 PaperVault processes worksheets on its server without
                 third-party language models. Remove personal details before
@@ -316,7 +316,7 @@ export default function Upload() {
               </p>
               <button
                 disabled={recording || !restored}
-                className="btn"
+                className="btn order-first scroll-mb-28"
                 onClick={() => sort()}
               >
                 <WandSparkles />

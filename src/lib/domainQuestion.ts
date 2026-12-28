@@ -71,6 +71,45 @@ function exercise(s: Slot, n: number, advanced: boolean): Task {
   const subject = /^hindi course [ab]$/i.test(s.subject) ? "Hindi" : s.subject;
   const place = ["Lakeview", "Riverbend", "Hillview", "Maple", "Cedar"][n % 5];
   if (Object.hasOwn(extracts, subject)) {
+    if (subject === "French" && /verb|conjug/i.test(chapter)) {
+      const past = advanced || /passé/i.test(chapter);
+      return past
+        ? [
+            `Hier, les ${n} joueuses ___ au stade à huit heures.`,
+            "Conjuguez « arriver » au passé composé.",
+            "sont arrivées",
+            "ont arrivé",
+            "sont arrivés",
+            "sont arrivée",
+            "Avec « être », le participe passé s’accorde avec « les joueuses », au féminin pluriel.",
+            "Vérifiez le choix de l’auxiliaire et l’accord du participe passé.",
+          ]
+        : [
+            `Tous les samedis, nous ___ le bus pour rejoindre nos ${n} camarades.`,
+            "Conjuguez « prendre » au présent de l’indicatif.",
+            "prenons",
+            "prennent",
+            "prenez",
+            "prend",
+            "Le sujet « nous » exige la première personne du pluriel.",
+            "Repérez le sujet du verbe avant de choisir la terminaison.",
+          ];
+    }
+    if (
+      subject === "French" &&
+      /production|écrit|rédaction/i.test(chapter) &&
+      s.marks === 1
+    )
+      return [
+        `Vous invitez ${n} élèves à un atelier de lecture.`,
+        "Quelle phrase convient pour terminer votre invitation ?",
+        "Merci de confirmer votre présence.",
+        "Je vous présente mes excuses.",
+        "Je refuse votre invitation.",
+        "Je vous remercie pour votre cadeau.",
+        "La dernière phrase doit inviter les destinataires à répondre.",
+        "Distinguez la personne qui invite de celle qui répond.",
+      ];
     if (subject === "French" && /adject|gramm/i.test(chapter)) {
       const obj = ["robes", "chaises", "maisons", "chemises"][n % 4];
       return [
@@ -144,7 +183,7 @@ function exercise(s: Slot, n: number, advanced: boolean): Task {
         "The verb ‘stared’ gives an inanimate object a human action and suggests the narrator’s unease.",
         "Name the device and connect the verb to the narrator’s feeling.",
       ];
-    if (subject === "French" && /production/i.test(chapter) && s.marks > 1)
+    if (subject === "French" && /production|écrit|rédaction/i.test(chapter))
       return [
         `Votre club invite ${n} élèves à un atelier de lecture vendredi à 15 heures.`,
         "Écrivez un message d’invitation. Précisez le lieu et l’heure.",
@@ -407,29 +446,43 @@ export function domainQuestion(
     ? { assertion: rotate % 2 ? b : correct, reason }
     : undefined;
   const answer = s.assertion ? reasons[rotate % 2 ? 3 : 0] : correct;
-  const challenge =
-    tier === "Challenge"
+  const french = s.subject === "French";
+  const challenge = french
+    ? advanced
+      ? "Justifiez votre réponse et expliquez pourquoi une autre réponse serait moins adaptée."
+      : "Justifiez votre réponse à l’aide d’un indice précis."
+    : tier === "Challenge"
       ? "Test your conclusion against a counterexample and defend it."
       : advanced
         ? "Compare two interpretations and justify rejecting one."
         : "Give supporting evidence.";
   const prompt =
     s.marks === 4
-      ? `(a) Identify the key evidence. (b) ${ask} (c) ${challenge}`
+      ? french
+        ? `(a) Relevez un indice dans le texte. (b) ${ask} (c) ${challenge}`
+        : `(a) Identify the key evidence. (b) ${ask} (c) ${challenge}`
       : `${source} ${ask}` + (s.marks >= 3 ? " " + challenge : "");
   const rubric = [
     reason,
     correct,
     trap,
-    "Explain the connection between evidence and conclusion.",
-    "Check the conclusion against a competing interpretation.",
+    french
+      ? "Reliez l’indice à votre réponse."
+      : "Explain the connection between evidence and conclusion.",
+    french
+      ? "Écartez une autre interprétation."
+      : "Check the conclusion against a competing interpretation.",
   ];
   const misconception =
     options && !s.assertion
       ? trap +
         " " +
         [b, c, d]
-          .map((x) => x + " is unsupported by the given evidence.")
+          .map((x) =>
+            french
+              ? `« ${x} » ne convient pas dans ce contexte.`
+              : x + " is unsupported by the given evidence.",
+          )
           .join(" ")
       : trap;
   return educate({
@@ -468,8 +521,17 @@ export function domainQuestion(
           : tier === "Medium"
             ? "Apply"
             : "Understand",
-    prerequisiteConcepts: [s.chapter + " fundamentals"],
-    socraticHints: ["Which condition in the source matters most?", trap],
+    prerequisiteConcepts: [
+      french
+        ? "Les bases du chapitre « " + s.chapter + " »"
+        : s.chapter + " fundamentals",
+    ],
+    socraticHints: [
+      french
+        ? "Quel indice vous aide à répondre ?"
+        : "Which condition in the source matters most?",
+      trap,
+    ],
     markingRubric:
       s.marks === 1
         ? ["[1M] " + answer]
