@@ -7,12 +7,13 @@ const browser = await chromium.launch({
 try {
   const first = await browser.newPage({ javaScriptEnabled: false });
   await first.goto(base + "/");
-  assert.match(await first.locator("main").innerText(), /38 questions/);
+  assert.match(await first.locator("main").innerText(), /40 questions/);
   await first.goto(base + "/vault");
-  assert.equal(await first.locator("article.question").count(), 38);
+  assert.equal(await first.locator("article.question").count(), 40);
   await first.close();
   const p = await browser.newPage({ viewport: { width: 1440, height: 920 } });
   const errors = [];
+  await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (/hydrat|react error/i.test(m.text())) errors.push(m.text());

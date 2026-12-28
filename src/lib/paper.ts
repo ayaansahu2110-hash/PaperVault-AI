@@ -103,6 +103,7 @@ export function start(paper: Paper): Exam {
     ...paper,
     id: crypto.randomUUID(),
     started: Date.now(),
+    hints: {},
     answers: {},
     flags: [],
     current: 0,
@@ -252,6 +253,7 @@ export function plan(settings: Settings, items: Question[]) {
   const eligible = (q: Question, i: number) =>
     count ||
     (q.marks === marks[i] &&
+      (!mixed || q.marks !== 1 || !!q.options?.length) &&
       (!settings.blueprint ||
         (q.marks === 4
           ? q.questionType === "Case-Study" && !!q.casePassage

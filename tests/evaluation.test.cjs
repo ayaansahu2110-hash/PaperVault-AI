@@ -11,9 +11,9 @@ const { migrate } = require("../src/lib/backup");
 const { serializeVault } = require("../src/lib/storage");
 const seed = seedData();
 const question = seed.questions[0];
-test("the published benchmark matches 17 independent labels across 10 inputs", () => {
+test("the published benchmark matches 18 independent labels across 11 inputs", () => {
   const r = runBenchmark();
-  assert.equal(r.rows.length, 10);
+  assert.equal(r.rows.length, 11);
   assert.deepEqual(
     [
       r.expected,
@@ -26,7 +26,7 @@ test("the published benchmark matches 17 independent labels across 10 inputs", (
       r.falseFlags,
       r.extras,
     ],
-    [17, 17, 17, 17, 17, 2, 2, 0, 0],
+    [18, 18, 18, 18, 18, 2, 2, 0, 0],
   );
   assert.ok(r.rows.every((row) => row.ok));
   assert.ok(Number.isFinite(r.average) && r.average >= 0);
@@ -34,7 +34,7 @@ test("the published benchmark matches 17 independent labels across 10 inputs", (
 test("a wrong label or a missing question lowers measured scores", () => {
   const r = runBenchmark([
     {
-      ...fixtures[0],
+      ...fixtures[1],
       expected: [
         ["Define velocity.", "Biology", "The Cell", 3, "Medium", "Short"],
         ["Missing question", "Physics", "Motion", 1, "Easy", "Short", true],
@@ -159,7 +159,7 @@ test("portable JSON round-trips grades and hints, accepting empty batches but re
 });
 
 test("a wrong type alone lowers marks/type accuracy", () => {
-  const sample = structuredClone(fixtures[0]);
+  const sample = structuredClone(fixtures[1]);
   sample.expected[0][5] = "Long";
   const result = runBenchmark([sample]);
   assert.equal(result.typed, 1);

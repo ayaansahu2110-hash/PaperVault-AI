@@ -10,6 +10,7 @@ try {
       viewport: { width, height: 850 },
       hasTouch: width === 375,
     });
+    await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
     p.setDefaultTimeout(30000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));

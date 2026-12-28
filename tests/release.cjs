@@ -18,6 +18,7 @@ async function audit(browser, width) {
     hasTouch: !desktop,
   });
   page.setDefaultTimeout(20000);
+  await page.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
@@ -192,6 +193,7 @@ async function audit(browser, width) {
   const shared = page.locator(".screen-tools input[readonly]");
   const link = await shared.inputValue();
   const other = await browser.newPage({ viewport: page.viewportSize() });
+  await other.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   await other.goto(link);
   await other.waitForSelector(".sheet");
   assert.deepEqual(

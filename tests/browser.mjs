@@ -77,6 +77,7 @@ async function inspectPdf(page) {
 }
 try {
   const p = await browser.newPage();
+  await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   p.setDefaultTimeout(16000);
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
@@ -192,7 +193,7 @@ try {
       assert.match(await p.locator(".lab-time").innerText(), /ms \/ input/);
       assert.equal(
         await p.locator(".lab-status").filter({ hasText: "Pass" }).count(),
-        10,
+        11,
       );
       await p.locator(".lab-cases summary").nth(3).click();
       await p

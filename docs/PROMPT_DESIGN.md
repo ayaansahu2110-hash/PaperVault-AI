@@ -2,7 +2,7 @@
 
 PaperVault intentionally runs the **Smart Offline Engine** for Classes 8–12. The student app sends no study material to third-party language models. PaperVault’s server handles English OCR, question sorting and paper generation. Grading runs in the browser. Browser dictation may use a speech service. Guests keep their vault locally, and signed-in students can sync their full workspace through Supabase.
 
-The deterministic parser scored **100% on all five measures** across ten labelled inputs, including 17 expected questions and two duplicates. That result describes the benchmark only. Separate processing routes allow for a future school-approved backend with age verification and privacy review.
+The deterministic parser scored **100% on all five measures** across eleven labelled inputs, including 18 expected questions and two duplicates. That result describes the benchmark only. Separate processing routes allow for a future school-approved backend with age verification and privacy review.
 
 ## Intake
 

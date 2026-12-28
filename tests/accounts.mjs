@@ -41,6 +41,7 @@ async function visit(width, email, google = false) {
   const p = await browser.newPage({
     viewport: { width, height: width === 375 ? 812 : 900 },
   });
+  await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   p.setDefaultTimeout(45000);
   p.on("console", (m) => {
     if (m.type() === "error" || /hydration failed/i.test(m.text()))
@@ -130,10 +131,13 @@ async function visit(width, email, google = false) {
   const signup = !users.has(email);
   if (signup) {
     await p.goto(base + "/upload");
+    await p.getByText("Type / Paste Text", { exact: false }).first().click();
     await p
-      .getByText("Messy WhatsApp Physics Worksheet", { exact: false })
-      .first()
-      .click();
+      .getByLabel("Raw questions")
+      .fill(
+        "1. Define the resistance of a wire.\n2. Calculate the current in a 4 ohm resistor across 8 V.",
+      );
+    await click("Auto-sort questions");
     await p
       .getByText(/questions saved/)
       .first()

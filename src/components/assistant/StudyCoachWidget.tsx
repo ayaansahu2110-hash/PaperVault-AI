@@ -24,6 +24,7 @@ import {
   weakChapters,
   type Mode,
 } from "@/lib/coach";
+import { createPortal } from "react-dom";
 import { activeSubjects } from "@/lib/subjects";
 import { useVault } from "../Shell";
 import { useAccount } from "../account/AccountProvider";
@@ -50,12 +51,12 @@ function historyFor(key: string) {
 }
 
 export function StudyCoachWidget() {
-  const { data, mode, restored, touring } = useVault();
+  const { mode, restored, touring } = useVault();
   const account = useAccount(),
     path = usePathname();
   if (touring || !restored || !["guest", "ready"].includes(account.phase))
     return null;
-  if (path === "/test/run" || data.active)
+  if (path === "/test/run")
     return (
       <div className="coach-lock">
         <LockKeyhole size={14} />
@@ -66,8 +67,7 @@ export function StudyCoachWidget() {
   return <Coach key={scope} scope={scope} />;
 }
 function Coach({ scope }: { scope: string }) {
-  const { data } = useVault(),
-    { snapshot } = useAccount();
+  const { data, identity: profile } = useVault();
   const path = usePathname();
   const [mode, choose] = useState<Mode>("coach"),
     [draft, write] = useState(""),
@@ -80,7 +80,7 @@ function Coach({ scope }: { scope: string }) {
     thread = useRef<HTMLDivElement>(null),
     picker = useRef<HTMLInputElement>(null),
     request = useRef<AbortController | null>(null);
-  const profile = snapshot?.profile;
+  const slot = document.getElementById("coach-slot");
   const classLevel = profile?.class_level ?? 10,
     board = profile?.board ?? "CBSE";
   useEffect(() => () => request.current?.abort(), []);
@@ -185,19 +185,23 @@ function Coach({ scope }: { scope: string }) {
   const close = () => panel.current?.close();
   return (
     <>
-      <button
-        className="coach-launch"
-        aria-label="Ask Coach"
-        aria-haspopup="dialog"
-        onClick={() => {
-          panel.current?.showModal();
-          if (thread.current)
-            thread.current.scrollTop = thread.current.scrollHeight;
-        }}
-      >
-        <GraduationCap size={22} />
-        <span>Ask Coach</span>
-      </button>
+      {slot &&
+        createPortal(
+          <button
+            className="coach-launch"
+            aria-label="Ask Coach"
+            aria-haspopup="dialog"
+            onClick={() => {
+              panel.current?.showModal();
+              if (thread.current)
+                thread.current.scrollTop = thread.current.scrollHeight;
+            }}
+          >
+            <GraduationCap size={22} />
+            <span>Ask Coach</span>
+          </button>,
+          slot,
+        )}
       <dialog
         className="coach-panel"
         ref={panel}
@@ -383,7 +387,7 @@ function Coach({ scope }: { scope: string }) {
               aria-label="Question photo"
               hidden
               ref={picker}
-              accept={photoTypes.join(",")}
+              accept={[...photoTypes, "image/*"].join(",")}
               onChange={(e) => {
                 void take(e.target.files?.[0]);
                 e.target.value = "";

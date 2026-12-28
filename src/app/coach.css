@@ -9,18 +9,11 @@
   box-shadow: 0 5px 20px #4338ca38;
   font-weight: 600;
 }
-.coach-launch {
-  position: fixed;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 20px;
-  z-index: 32;
-  padding: 12px 18px;
+.workspace header .coach-launch {
+  padding: 8px 13px;
+  white-space: nowrap;
+  color: white;
   transition: transform 0.18s;
-}
-@media (min-width: 1024px) {
-  .coach-launch {
-    z-index: 41;
-  }
 }
 .coach-launch:hover {
   transform: translateY(-2px);
@@ -36,15 +29,12 @@
   border: 1px solid var(--line);
   box-shadow: none;
 }
-@media (min-width: 1024px) {
-  aside:has(+ .workspace .coach-launch) {
-    padding-bottom: 86px;
+@media (max-width: 1120px) {
+  .workspace header .coach-launch {
+    padding: 9px;
   }
-}
-@media (max-width: 1023px) {
-  .coach-launch {
-    padding: 12px;
-    left: 14px;
+  aside.open {
+    padding-bottom: 6rem;
   }
   .coach-launch span {
     display: none;

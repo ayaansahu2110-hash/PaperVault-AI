@@ -151,6 +151,12 @@ export const repository: VaultRepository = {
       return initial;
     }
     const saved = migrate(JSON.parse(raw));
+    if (
+      mode === "demo" &&
+      saved.active &&
+      saved.active.started + saved.active.minutes * 60000 <= Date.now()
+    )
+      delete saved.active;
     return mode === "demo" ? withDemoHistory(saved) : saved;
   },
   async save(data, mode: Workspace = "main") {

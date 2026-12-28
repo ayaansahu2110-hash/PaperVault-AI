@@ -21,6 +21,7 @@ import {
 import type { Vault } from "@/lib/types";
 
 type Account = {
+  authReady: boolean;
   user: User | null;
   snapshot: Snapshot | null;
   status: SyncStatus;
@@ -37,6 +38,7 @@ export function useAccount() {
   return account;
 }
 export function AccountProvider({ children }: { children: React.ReactNode }) {
+  const [authReady, ready] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [phase, setPhase] = useState<Account["phase"]>("guest");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -48,7 +50,10 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   const latest = useRef<Snapshot | null>(null);
   useEffect(() => {
     const db = browserClient();
-    if (!db) return;
+    if (!db) {
+      queueMicrotask(() => ready(true));
+      return;
+    }
     let disposed = false;
     let owner: string | null | undefined;
     let change = 0;
@@ -57,6 +62,14 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     } = db.auth.onAuthStateChange((_event, session) => {
       const next = session?.user ?? null;
       if (disposed || owner === (next?.id ?? null)) return;
+      ready(true);
+      if (owner) {
+        try {
+          sessionStorage.removeItem("papervault:coach:" + owner);
+        } catch {
+          /* Storage disabled */
+        }
+      }
       const ticket = ++change;
       owner = next?.id ?? null;
       writer.current?.close();
@@ -137,6 +150,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     <Provider.Provider
       value={{
         user,
+        authReady,
         phase,
         snapshot,
         status,

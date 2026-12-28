@@ -165,7 +165,19 @@ export function migrate(value: unknown, backup = false): Vault {
           defaultSubjects,
           parsed.questions.map((q) => q.subject),
         ),
-    questions: parsed.questions,
+    questions: parsed.questions.map((q) =>
+      /^calc(?:ulate)? resistan(?:t)?ce of a resistor carrying 250\s*mA across 3\s*V[?.!]?$/i.test(
+        q.prompt.trim(),
+      )
+        ? {
+            ...q,
+            prompt:
+              "Calculate resistance of a resistor carrying 250 mA across 3 V.",
+            misconception:
+              "Convert 250 mA to 0.25 A before applying Ohm’s law.",
+          }
+        : q,
+    ),
     batches: parsed.batches,
     active: parsed.active,
     attempts: parsed.attempts,

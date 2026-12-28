@@ -25,6 +25,7 @@ try {
     const p = await browser.newPage({
       viewport: { width, height: width === 375 ? 812 : 900 },
     });
+    await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
       if (m.type() === "error" || /hydration failed/i.test(m.text()))
@@ -150,7 +151,7 @@ try {
     await p.getByText("Study Coach paused during timed exam").waitFor();
     assert.equal(await btn("Ask Coach").count(), 0);
     await go("/");
-    await p.getByText("Study Coach paused during timed exam").waitFor();
+    await btn("Ask Coach").waitFor();
     console.log(
       width,
       "coach, personalized revision, mode switch, photo, duplicate, persistence and exam lock passed",

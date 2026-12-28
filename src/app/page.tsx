@@ -29,7 +29,7 @@ const icons = new Map([
 ]);
 export default function Dashboard() {
   const profile = useAccount().snapshot?.profile;
-  const { data, mode } = useVault();
+  const { data, mode, identity } = useVault();
   const { questions, batches, attempts } = data;
   return (
     <>
@@ -38,17 +38,20 @@ export default function Dashboard() {
         <div className="relative z-10">
           <div className="eyebrow">
             <Sparkles size={16} />{" "}
-            {profile
-              ? "Class " + profile.class_level + " · " + profile.board
-              : "Student workspace"}
+            {!profile && mode === "demo" ? (
+              <>
+                <span className="rounded-full px-2 bg-indigo-600 text-white">
+                  Demo Mode
+                </span>{" "}
+                Demo Student · Class 10 · CBSE
+              </>
+            ) : (
+              <>
+                Class {identity.class_level} · {identity.board}
+              </>
+            )}
           </div>
-          <h1>
-            {profile
-              ? "Welcome back, " + profile.full_name + "!"
-              : mode === "blank"
-                ? "Your student workspace"
-                : "Welcome back, Ayaan!"}
-          </h1>
+          <h1>Welcome back, {identity.full_name}!</h1>
           <p>
             You have <b>{questions.length} questions</b> across{" "}
             <b>{new Set(questions.map((q) => q.subject)).size} subjects</b> in

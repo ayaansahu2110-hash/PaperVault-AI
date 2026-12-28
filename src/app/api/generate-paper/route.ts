@@ -100,6 +100,7 @@ export async function POST(req: Request) {
   try {
     const seed = Math.floor(Math.random() * 100);
     const seen = new Set<string>();
+    const recent = new Map<string, string[]>();
     const questions = planned.map((s, i) => {
       for (let attempt = 0; attempt < 100; attempt++) {
         const q = localQuestion(s, i + attempt, seed);
@@ -108,7 +109,15 @@ export async function POST(req: Request) {
           q.prompt,
           q.assertionReason?.assertion,
         ].join("|");
+        const families = recent.get(s.chapter) ?? [];
+        if (
+          s.subject === "Mathematics" &&
+          attempt < 12 &&
+          families.includes(q.concept)
+        )
+          continue;
         if (!seen.has(key)) {
+          recent.set(s.chapter, [...families.slice(-3), q.concept]);
           seen.add(key);
           return q;
         }

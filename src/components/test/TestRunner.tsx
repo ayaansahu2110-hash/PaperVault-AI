@@ -156,10 +156,7 @@ export function TestRunner({ exam }: { exam: Exam }) {
                     alternatives: { ...exam.alternatives, [i]: q },
                     hints: {
                       ...exam.hints,
-                      [i]: Math.max(
-                        exam.hints?.[i] ?? 0,
-                        data.studyHints?.[alt.id] ?? 0,
-                      ),
+                      [i]: exam.hints?.[i] ?? 0,
                     },
                   });
                 }}

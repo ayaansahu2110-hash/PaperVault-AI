@@ -10,6 +10,7 @@ try {
     const p = await browser.newPage({
       viewport: { width, height: width === 375 ? 812 : 900 },
     });
+    await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
     p.setDefaultTimeout(20000);
     p.on("pageerror", (e) => issues.push(e.message));
     p.on("console", (m) => {
@@ -59,7 +60,9 @@ try {
         return [
           css.appearance,
           css.whiteSpace,
-          css.backgroundImage.includes("svg"),
+          css.backgroundImage === "none" &&
+            el.parentElement.querySelectorAll("svg.pointer-events-none")
+              .length === 1,
           parseFloat(css.paddingRight) >= 32,
         ];
       });

@@ -7,6 +7,8 @@ import {
   useCallback,
   useRef,
 } from "react";
+import { Welcome } from "./account/Welcome";
+import { guestProfile, student, type Guest } from "@/lib/guest";
 import { AccountProvider, useAccount } from "./account/AccountProvider";
 import {
   AccountButton,
@@ -46,6 +48,7 @@ import {
   withDemoHistory,
 } from "@/lib/storage";
 const context = createContext<{
+  identity: Guest;
   data: Vault;
   save: (v: Vault) => Promise<void>;
   local: boolean;
@@ -90,6 +93,8 @@ function Workspace({ children }: ShellProps) {
     params = useSearchParams(),
     router = useRouter();
   const account = useAccount();
+  const [welcome, showWelcome] = useState(false);
+  const [personal, identify] = useState(student);
   const [dialog, showDialog] = useState(false);
   function openAccount() {
     setOpen(false);
@@ -110,7 +115,19 @@ function Workspace({ children }: ShellProps) {
   useEffect(() => {
     Promise.resolve()
       .then(async () => {
-        const current = sessionStorage.getItem(activeWorkspace);
+        showWelcome(!localStorage.getItem("pv_onboarded"));
+        try {
+          identify(
+            guestProfile(
+              JSON.parse(localStorage.getItem("pv_guest") || "null"),
+            ),
+          );
+        } catch {
+          /* Ignore invalid local preferences */
+        }
+        const current =
+          sessionStorage.getItem(activeWorkspace) ??
+          localStorage.getItem(activeWorkspace);
         const initial =
           current === "blank" || current === "demo" ? current : "main";
         const saved = await repository.load(initial);
@@ -138,6 +155,7 @@ function Workspace({ children }: ShellProps) {
       const snapshot = await repository.load(next);
       if (next === "demo") await repository.save(snapshot, next);
       sessionStorage.setItem(activeWorkspace, next);
+      localStorage.setItem(activeWorkspace, next);
       setData(snapshot);
       setMode(next);
       setSwitchError(false);
@@ -286,6 +304,7 @@ function Workspace({ children }: ShellProps) {
             <Moon className="dark:hidden" />
             <Sun className="hidden dark:block" />
           </button>
+          <div id="coach-slot" className="shrink-0 empty:hidden" />
           <AiSettingsModal />
           {account.snapshot && (
             <span role="status" className="sync-chip" title={account.status}>
@@ -298,6 +317,11 @@ function Workspace({ children }: ShellProps) {
         <main className="pb-28 lg:pb-24">
           <context.Provider
             value={{
+              identity:
+                account.snapshot?.profile ??
+                (mode === "blank"
+                  ? personal
+                  : guestProfile(null, mode === "demo")),
               mode,
               switchWorkspace,
               data,
@@ -308,6 +332,45 @@ function Workspace({ children }: ShellProps) {
               touring: !!tour,
             }}
           >
+            {restored &&
+              welcome &&
+              account.authReady &&
+              !account.user &&
+              !dialog &&
+              path !== "/login" && (
+                <Welcome
+                  login={openAccount}
+                  enter={async (profile, demo) => {
+                    if (!demo) identify(profile);
+                    if (local) {
+                      try {
+                        if (!demo)
+                          localStorage.setItem(
+                            "pv_guest",
+                            JSON.stringify(profile),
+                          );
+                        await switchWorkspace(demo ? "demo" : "blank");
+                        localStorage.setItem("pv_onboarded", "1");
+                      } catch {
+                        setLocal(false);
+                      }
+                    } else {
+                      setMode(demo ? "demo" : "blank");
+                      setData(
+                        demo
+                          ? withDemoHistory(seedData())
+                          : {
+                              ...seedData(),
+                              questions: [],
+                              batches: [],
+                              attempts: [],
+                            },
+                      );
+                    }
+                    showWelcome(false);
+                  }}
+                />
+              )}
             <SyncBanner guest={guest} />
             {switchError && (
               <p role="alert">

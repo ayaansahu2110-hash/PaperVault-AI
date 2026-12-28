@@ -17,12 +17,7 @@ export function useExam() {
       return;
     await save({
       ...data,
-      active: {
-        ...start(paper),
-        hints: Object.fromEntries(
-          paper.questions.map((q, i) => [i, data.studyHints?.[q.id] ?? 0]),
-        ),
-      },
+      active: start(paper),
     });
     router.push("/test/run");
   };

@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { subjectStyle } from "@/lib/subjects";
 import { useVault } from "../Shell";
 import { useState, useRef, useEffect } from "react";
@@ -126,14 +127,21 @@ export function BoardPaperPreview({
           </label>
           <label>
             Class
-            <select
-              className="type-select appearance-none pr-8 whitespace-nowrap"
-              {...field("grade")}
-            >
-              {[8, 9, 10, 11, 12].map((g) => (
-                <option key={g}>{g}</option>
-              ))}
-            </select>
+            <span className="relative block min-w-0">
+              <select
+                className="type-select w-full min-w-[96px] whitespace-nowrap"
+                {...field("grade")}
+              >
+                {[8, 9, 10, 11, 12].map((g) => (
+                  <option key={g}>{g}</option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden
+                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+                size={16}
+              />
+            </span>
           </label>
           <label>
             Subject

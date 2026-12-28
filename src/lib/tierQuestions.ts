@@ -113,7 +113,67 @@ function scenario(
               [a + n, "giving the semiperimeter"],
               [d, "finding the difference"],
             );
-      const variant = form % 5;
+      const variant = form % 6;
+      if (ap && (variant === 1 || variant === 4)) {
+        const count = variant === 1 ? 7 : 11,
+          middle = (count + 1) / 2;
+        const mean = n + (middle - 1) * d;
+        return task(
+          variant === 1
+            ? `A runner increases the daily distance by a fixed amount. Over seven days she covers ${count * mean} laps. On day two she completes ${a} laps.`
+            : `A staircase has eleven steps of uniformly increasing depths. Together they span ${count * mean} cm horizontally. The second step is ${a} cm deep.`,
+          variant === 1
+            ? "How many laps does she complete over the final two days?"
+            : "Find the combined depth of the last two steps.",
+          2 * n + (2 * count - 3) * d,
+          variant === 1 ? "laps" : "cm",
+          variant === 1 ? "Training totals" : "Symmetric step depths",
+          "In an odd-length AP, the central term equals the arithmetic mean.",
+          [
+            `Term ${middle} equals ${count * mean}/${count} = ${mean}.`,
+            `The common difference is (${mean} − ${a}) / ${middle - 2} = ${d}.`,
+            `Add the final terms ${n + (count - 2) * d} and ${n + (count - 1) * d}.`,
+          ],
+          [2 * mean, "doubling the average"],
+          [n + (count - 1) * d, "using only the last term"],
+          [2 * n + (2 * count - 2) * d, "doubling the last term"],
+        );
+      }
+      if (variant === 5) {
+        if (ap)
+          return task(
+            `A theatre sells ${n} tickets on opening night. Sales increase by ${d} tickets each night. A ledger lists ${6 * n + 15 * d - a} tickets for the first six nights because one night was omitted.`,
+            "Which night was omitted?",
+            2,
+            "",
+            "Missing AP term",
+            "Reconcile the recorded total with the sum of the progression.",
+            [
+              `Expected sales are 3 × (2 × ${n} + 5 × ${d}) = ${6 * n + 15 * d}.`,
+              `The difference is ${a}.`,
+              `Solve ${n} + (k − 1) × ${d} = ${a} for k.`,
+            ],
+            [1, "forgetting the first term index"],
+            [3, "counting an extra interval"],
+            [6, "using the number of nights"],
+          );
+        return task(
+          `A ball follows a height model $h(t)=-t^2+${n + a}t$ in metres. A sensor triggers whenever the height is ${n * a} m.`,
+          "How many seconds separate the two triggers?",
+          d,
+          "s",
+          "Level crossings",
+          "The two trigger times are roots of the same quadratic.",
+          [
+            `Set $t^2-${n + a}t+${n * a}=0$.`,
+            `Factor as $(t-${n})(t-${a})=0$.`,
+            `Subtract ${n} from ${a}.`,
+          ],
+          [n, "reporting the first trigger"],
+          [a, "reporting the second trigger"],
+          [n + a, "adding the times"],
+        );
+      }
       if (!ap && variant === 0) {
         const fence = 4 * n;
         return task(
@@ -920,6 +980,25 @@ function scenario(
             "applying the inverse in the wrong direction",
           ],
         );
+      if (form % 2)
+        return task(
+          `A tank starts with ${n} L. After ${d} minutes of filling at a constant rate it holds ${n + d * n} L.`,
+          "If a second identical inlet opens now, how many more minutes are needed to reach " +
+            (n + 3 * d * n) +
+            " L?",
+          d,
+          "min",
+          "Changing rates",
+          "The initial volume must be subtracted before calculating the flow rate.",
+          [
+            `One inlet adds ${n} L per minute.`,
+            `The remaining volume is ${2 * d * n} L.`,
+            `Divide by the new rate of ${2 * n} L per minute.`,
+          ],
+          [2 * d, "ignoring the second inlet"],
+          [d / 2, "doubling the rate twice"],
+          [3 * d, "including elapsed time and using one inlet"],
+        );
       return task(
         `A coach buys adult and student passes. An adult pass costs ₹${3 * d}, a student pass ₹${d}. There are ${3 * n} passes and the bill is ₹${5 * n * d}.`,
         top
@@ -1389,7 +1468,9 @@ export function tierQuestion(
   if (!p) return domainQuestion(s, i, seed, tier, style);
   const { context, ask, concept, steps, principle } = p;
   const format = (value: number) =>
-    numberText(value) + (p.unit ? " " + p.unit : "");
+    p.unit === "₹"
+      ? "₹" + numberText(value)
+      : numberText(value) + (p.unit ? " " + p.unit : "");
   const result = format(p.value),
     hard = tier === "Hard" || tier === "Challenge";
   const wrong = p.traps.map(([v, trap]) => ({ answer: format(v), trap }));

@@ -708,13 +708,17 @@ nav a.active .vault-count {
     white-space: nowrap;
     line-height: normal;
   }
+  main:has(.library),
+  .library {
+    overflow-x: clip;
+    max-width: 100%;
+  }
   .workspace select.type-select {
     padding-left: 8px;
     padding-right: 2.25rem;
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23808eaa' stroke-width='1.7' fill='none'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 9px center;
+    -webkit-appearance: none;
+    background-image: none;
   }
   .question:last-child {
     margin-bottom: 5rem;

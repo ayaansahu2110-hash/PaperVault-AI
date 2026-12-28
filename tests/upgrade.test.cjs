@@ -12,8 +12,8 @@ const { targeted } = require("../src/lib/targeted");
 const seed = seedData(0);
 test("curriculum has four subjects per grade, guided hints and marking totals", () => {
   assert.deepEqual(seedData(0), seed);
-  assert.equal(seed.questions.length, 38);
-  assert.equal(seed.questions.filter((q) => q.grade === 10).length, 18);
+  assert.equal(seed.questions.length, 40);
+  assert.equal(seed.questions.filter((q) => q.grade === 10).length, 20);
   for (let g = 8; g <= 12; g++)
     assert.equal(
       new Set(seed.questions.filter((q) => q.grade === g).map((q) => q.subject))

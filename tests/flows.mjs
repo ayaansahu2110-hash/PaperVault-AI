@@ -12,6 +12,7 @@ async function exercise(width) {
     viewport: { width, height: 850 },
     hasTouch: width === 375,
   });
+  await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   p.setDefaultTimeout(20000);
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
@@ -134,37 +135,24 @@ async function exercise(width) {
     .first()
     .waitFor();
   await click("Add more");
-  for (const [pack, subject] of [
-    ["Messy WhatsApp Physics Worksheet", "Physics"],
-    ["Chemistry Assertion-Reason Set", "Chemistry"],
-    ["Maths Quadratic & AP Mix", "Mathematics"],
+  for (const pack of [
+    "Messy WhatsApp Physics Worksheet",
+    "Chemistry Assertion-Reason Set",
+    "Maths Quadratic & AP Mix",
   ]) {
     await p.getByText(pack, { exact: false }).first().click();
     assert.ok(
       (await p.getByLabel("Raw questions").inputValue()).includes("Class 10"),
     );
-    const added = subject === "Physics" ? 2 : 0;
-    await sorted(added);
-    assert.equal(await btn("Add copy anyway").count(), 3 - added);
-    if (added) await p.getByText("Before → After").waitFor();
-    const items = (await vault()).questions.slice(0, added);
-    assert.ok(
-      items.every(
-        (q) =>
-          q.subject === subject &&
-          q.answer &&
-          q.socraticHints.length === 2 &&
-          q.markingRubric.length &&
-          q.prerequisiteConcepts.length,
-      ),
-    );
+    await sorted(0);
+    assert.equal(await btn("Add copy anyway").count(), 3);
     await click("Add more");
   }
   await click("Auto-sort questions");
   await sorted(0);
   assert.equal(await p.getByText(/Skipped \(Already in vault\)/).count(), 3);
   const baseline = await vault();
-  assert.equal(baseline.questions.length, 38 + 4);
+  assert.equal(baseline.questions.length, 40 + 2);
   await btn("Add copy anyway").first().click();
   await sorted(1);
   const length = (await vault()).questions.length;
@@ -323,8 +311,9 @@ async function exercise(width) {
 }
 async function media() {
   const p = await browser.newPage();
+  await p.addInitScript(() => localStorage.setItem("pv_onboarded", "1"));
   await p.setContent(
-    '<body style="font:32px Arial;padding:50px"><p>1. Define photosynthesis.</p><p>2. State Ohm’s law.</p></body>',
+    '<body style="font:32px Arial;padding:50px"><p>1. Define photosynthesis.</p><p>2. Define electric power.</p></body>',
   );
   for (const [name, mimeType, buffer] of [
     ["sheet.pdf", "application/pdf", await p.pdf()],

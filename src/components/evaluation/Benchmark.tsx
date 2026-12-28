@@ -59,9 +59,10 @@ export function Benchmark() {
         </button>
       </div>
       <p className="text-muted my-3">
-        Ten labelled inputs from Classes 8–12 run through the same local parser
-        and duplicate check used for uploads. This experiment uses a temporary
-        vault in your browser. It never calls a provider or changes your files.
+        Eleven labelled inputs from Classes 8–12 run through the same local
+        parser and duplicate check used for uploads. This experiment uses a
+        temporary vault in your browser. It never calls a provider or changes
+        your files.
       </p>
       <div aria-live="polite">
         {error && (
@@ -104,9 +105,9 @@ export function Benchmark() {
               </table>
             </div>
             <p className="text-muted text-sm my-3">
-              {run.rows.filter((r) => r.ok).length} of 10 inputs passed ·{" "}
-              {run.extras} extractions beyond the labels · {run.falseFlags}{" "}
-              false duplicate flags
+              {run.rows.filter((r) => r.ok).length} of {run.rows.length} inputs
+              passed · {run.extras} extractions beyond the labels ·{" "}
+              {run.falseFlags} false duplicate flags
             </p>
           </>
         )}

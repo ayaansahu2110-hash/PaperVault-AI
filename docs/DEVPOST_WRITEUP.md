@@ -37,7 +37,7 @@ Two students with the same score can need different practice. The cognitive prof
 
 ## How We Built It (25%)
 
-The application uses the Next.js App Router, TypeScript, Tailwind CSS, Lucide and Framer Motion. The dashboard and vault render from a deterministic starter set of 38 questions across five grades. A browser effect then restores saved work and migrates older records, including historical attempts.
+The application uses the Next.js App Router, TypeScript, Tailwind CSS, Lucide and Framer Motion. The dashboard and vault render from a deterministic starter set of 40 questions across five grades. A browser effect then restores saved work and migrates older records, including historical attempts.
 
 PDF.js reads embedded text and renders scans in the browser. The intake route accepts text or media. Keyword rules and English Tesseract OCR handle supported inputs. An image is sorted in one pass. The student can inspect the OCR text in the summary and edit any saved question. Voice dictation depends on browser support. Students can play an audio file on their device and type a transcript.
 
@@ -53,25 +53,25 @@ The paper planner allocates slots by marks, chapter and difficulty. For an 80-ma
 
 PaperVault Study Coach turns a typed doubt or a printed question photo into a study prompt. Students can start with a hint, try the next step themselves and open a worked solution for supported questions. The server uses English OCR, local parsing and deterministic rules. If it cannot verify an answer, it says so. One click saves the question in the right Vault folder and checks for duplicates.
 
-The revision starter uses the student’s unresolved mistakes to suggest what to practise next. Chat pauses during active timed exams. Conversations stay in the browser tab, and signed-in students can sync saved questions through the same Supabase workspace.
+The revision starter uses the student’s unresolved mistakes to suggest what to practise next. Ask Coach is available in the header and pauses on the exam runner. Conversations stay in the browser tab, and signed-in students can sync saved questions through the same Supabase workspace.
 
 ### Reproducible engineering evidence
 
-Select **Impact & Eval → Run Live Parser Benchmark**. The browser runs ten fixed, developer-labelled inputs through the application's local parser, question conversion and duplicate detection. Judges can expand each input and inspect the expected and observed results. The test uses a temporary collection and needs no API key.
+Select **Impact & Eval → Run Live Parser Benchmark**. The browser runs eleven fixed, developer-labelled inputs through the application's local parser, question conversion and duplicate detection. Judges can expand each input and inspect the expected and observed results. The test uses a temporary collection and needs no API key.
 
 | Measure | Result on the published examples | Scoring rule |
 | --- | --- | --- |
-| Question extraction recall | 17/17 | Match each expected stem once after normalizing whitespace. For an assertion–reason pair, retain both statements. |
-| Subject and chapter accuracy | 17/17 | Both labels must match. A missing item counts as a miss. |
-| Marks and type accuracy | 17/17 | Both marks and question type must match. |
-| Marks and difficulty accuracy | 17/17 | Both labels must match, including inferred marks. |
+| Question extraction recall | 18/18 | Match each expected stem once after normalizing whitespace. For an assertion–reason pair, retain both statements. |
+| Subject and chapter accuracy | 18/18 | Both labels must match. A missing item counts as a miss. |
+| Marks and type accuracy | 18/18 | Both marks and question type must match. |
+| Marks and difficulty accuracy | 18/18 | Both labels must match, including inferred marks. |
 | Duplicate recall | 2/2 | Detect the repeated import and the repeat within one batch. |
 | Unexpected items and false flags | 0 and 0 | Report extra stems and incorrectly flagged items separately. |
-| Mean processing time | Measured on each run | Sum parser, conversion and duplicate-check times and divide by ten. Network, OCR, rendering and scoring are excluded. |
+| Mean processing time | Measured on each run | Sum parser, conversion and duplicate-check times and divide by eleven. Network, OCR, rendering and scoring are excluded. |
 
-These cases include mixed-topic messages, a wrapped formula, a diagram instruction and similar numbers with different decimal placement. They are a visible regression set. The diagram case measures extraction of the written instruction only. The result does not estimate accuracy on unfamiliar scans or demonstrate improved learning.
+These cases include an Accountancy journal entry, mixed-topic messages, a wrapped formula, a diagram instruction and similar numbers with different decimal placement. They are a visible regression set. The diagram case measures extraction of the written instruction only. The result does not estimate accuracy on unfamiliar scans or demonstrate improved learning.
 
-**69/69 automated tests passed** with `npm test`. Coverage includes Study Coach photo extraction and Vault saving, grading, Accountancy classification, benchmark controls, blueprint totals, review routing, cloud access controls and backup migration. The browser suite exercises the six principal pages in both themes at 375, 768 and 1440 pixels, the non-modal tour and print isolation. The reproducible commands are in the README.
+**75/75 automated tests passed** with `npm test`. Coverage includes Study Coach photo extraction and Vault saving, grading, Accountancy classification, benchmark controls, blueprint totals, review routing, cloud access controls and backup migration. The browser suite passed 84/84 responsive checks. It exercises the six principal pages in both themes at 375, 768 and 1440 pixels, the non-modal tour and print isolation. The reproducible commands are in the README.
 
 ### Class 10 pilot plan
 
@@ -105,7 +105,7 @@ OpenAI Codex assisted with implementation, example questions, tests and document
 
 PaperVault intentionally runs the **Smart Offline Engine** for Classes 8–12. The student app sends no study material to third-party language models. PaperVault’s server handles English OCR, question sorting and paper generation. Grading runs in the browser. Browser dictation may use a speech service. Guests keep their vault locally, and signed-in students can sync their full workspace through Supabase.
 
-The deterministic parser scored **100% on all five measures** across ten labelled inputs, including 17 expected questions and two duplicates. That result describes the benchmark only. Separate processing routes allow for a future school-approved backend with age verification and privacy review.
+The deterministic parser scored **100% on all five measures** across eleven labelled inputs, including 18 expected questions and two duplicates. That result describes the benchmark only. Separate processing routes allow for a future school-approved backend with age verification and privacy review.
 
 ## Submission materials
 
@@ -113,5 +113,7 @@ The deterministic parser scored **100% on all five measures** across ten labelle
 - [Product screenshots](screenshots/README.md)
 - [Printable 80-mark example](../output/pdf/Board-80M-Mathematics.pdf)
 - [Technical architecture](ARCHITECTURE.md) and [prompt design](PROMPT_DESIGN.md)
+
+Choose **Try 1-Click Judge Demo (Class 10 Sample)** for a separate Demo Student workspace. Personal guests can start with an empty vault, and signed-in students use their cloud profile. Vault hints never affect a new test’s independence score.
 
 For the demo, show the [Socratic Coach](screenshots/coach.png), the [prerequisite graph](screenshots/knowledge-map.png) and the [parser results](screenshots/evaluation.png). The pilot remains pending.

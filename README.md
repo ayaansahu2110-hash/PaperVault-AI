@@ -14,7 +14,7 @@ A student who wants to revise refraction may have to search through months of wo
 
 ## Solution
 
-PaperVault brings questions, model answers and common mistakes together by subject, chapter and topic. The vault supports Classes 8–12 and starts with 38 questions across five grades, including 18 Class 10 questions.
+PaperVault brings questions, model answers and common mistakes together by subject, chapter and topic. The vault supports Classes 8–12 and starts with 40 questions across five grades, including 20 Class 10 questions.
 
 ## PaperVault Study Coach
 
@@ -22,7 +22,7 @@ Open **Ask Coach** at the lower left and try **Solve 4x + 2 = 18**. In Coach Mod
 
 Attach, paste or drop a printed English question as PNG, JPEG or WebP (up to 5 MB and 24 megapixels). Photos over 1.5 MB are compressed in the browser. PaperVault processes photos on its own server using Tesseract. Inspect the detected text for OCR errors before saving. The coach handles up to five questions per page. Its deterministic solver covers selected algebra, electricity and reference questions. Unverified answers stay empty for review.
 
-The revision starter uses up to three chapter summaries from Needs Review. The last 12 turns are scoped to the tab and workspace in session storage. **Clear Chat** removes that history and leaves saved Vault items intact. Photos are excluded from history. The widget pauses throughout an active timed exam, including when you leave the runner. This is a study aid, not remote proctoring.
+The revision starter uses up to three chapter summaries from Needs Review. The last 12 turns are scoped to the tab and workspace in session storage. **Clear Chat** removes that history and leaves saved Vault items intact. Photos are excluded from history. Ask Coach sits in the header and pauses only on the exam runner. This is a study aid, not remote proctoring.
 
 The `/api/assistant` route needs a running PaperVault server and no third-party model key. A shared sliding window allows 25 requests per hour per network per warm process, including OCR uploads. For multiple server instances, also enforce a shared limit at the edge.
 
@@ -40,13 +40,13 @@ The `/api/assistant` route needs a running PaperVault server and no third-party 
 | Math and science | Read inline and display LaTeX with KaTeX, including chemical formulae and print-ready equations. |
 | Smart Offline Engine | Sort worksheets, build a practice paper and review scores without a model account or API key. |
 | Accounts | Stay in Guest mode or use optional Supabase sign-in, profile settings and cross-device sync. |
-| Impact & Eval | Run the local parser on ten labelled examples, inspect the architecture and record anonymous Class 10 pilot observations. |
+| Impact & Eval | Run the local parser on eleven labelled examples, inspect the architecture and record anonymous Class 10 pilot observations. |
 
 ## Student privacy by design
 
 PaperVault intentionally runs the **Smart Offline Engine** for Classes 8–12. The student app sends no study material to third-party language models. PaperVault’s server handles English OCR, question sorting and paper generation. Grading runs in the browser. Browser dictation may use a speech service. Guests keep their vault locally, and signed-in students can sync their full workspace through Supabase.
 
-The deterministic parser scored **100% on all five measures** across ten labelled inputs, including 17 expected questions and two duplicates. That result describes the benchmark only. Separate processing routes allow for a future school-approved backend with age verification and privacy review.
+The deterministic parser scored **100% on all five measures** across eleven labelled inputs, including 18 expected questions and two duplicates. That result describes the benchmark only. Separate processing routes allow for a future school-approved backend with age verification and privacy review.
 
 ## Subjects and streams
 
@@ -61,7 +61,7 @@ Fresh workspaces start with Mathematics, Physics, Chemistry, Biology, English, H
 
 ## 30-Second Judge Walkthrough
 
-1. **0–5 seconds** — In a fresh browser profile, click **Load Demo Student History**. Compare the four bars in the cognitive profile.
+1. **0–5 seconds** — In a fresh browser profile, click **Try 1-Click Judge Demo (Class 10 Sample)**. Compare the four bars in the cognitive profile.
 2. **5–12 seconds** — Open **Review mistakes**. Compare the previous answer with the likely misconception and solution.
 3. **12–20 seconds** — Open **My Vault → Knowledge Map**. Select a coloured concept to inspect its prerequisites and the three-question practice option.
 4. **20–30 seconds** — Choose **Impact & Eval → Run Live Parser Benchmark**. Expand a case to compare the input with the observed labels.
@@ -73,7 +73,7 @@ Chapter accuracy counts fully correct questions across completed attempts. Marki
 ## Explore the learning tools
 
 - In **My Vault → Knowledge Map**, select a chapter and click a node. Accuracy counts directly assessed items. Slate means untested. Start a three-question drill from the inspector. Where no direct prerequisite question exists, practice uses a related task.
-- In **Study mode**, try a conceptual nudge, then a formula clue, before revealing the rubric. The Learning Independence Score averages fractional credit per question weighted by help used (100%, 75%, 50%, 25%). The highest hint level recorded before the test counts. Post-test review is tracked separately.
+- In **Study mode**, try a conceptual nudge, then a formula clue, before revealing the rubric. The Learning Independence Score averages fractional credit per question weighted by help used (100%, 75%, 50%, 25%). Each test starts with a clean hint record. Vault study reveals never reduce a new test’s score. Post-test review is tracked separately.
 - **Copy Shareable Paper Code** in preview copies a compressed link including the exact questions, alternatives and solutions. Send the entire link, including its fragment. It contains no student responses. Only share material you have permission to distribute. This is a practice tool, so anyone with the link can view the key.
 
 ## Screenshots checklist
@@ -157,7 +157,7 @@ npm start
 
 ## Testing & Evaluation Notes
 
-**Published regression set.** Ten developer-labelled examples contain 17 expected questions and two deliberate repeats. The benchmark extracted 17/17, matched subject and chapter on 17/17, matched marks and type on 17/17, matched marks and difficulty on 17/17 and found 2/2 repeats with zero false flags. Timing is measured live per input. These examples exercise text handling, including a written diagram prompt. They do not establish OCR accuracy, generalization to unseen material or student learning gains.
+**Published regression set.** Eleven developer-labelled examples contain 18 expected questions and two deliberate repeats. The benchmark extracted 18/18, matched subject and chapter on 18/18, matched marks and type on 18/18, matched marks and difficulty on 18/18 and found 2/2 repeats with zero false flags. Timing is measured live per input. These examples exercise Accountancy journal entries and text handling, including a written diagram prompt. They do not establish OCR accuracy, generalization to unseen material or student learning gains.
 
 **Student pilot.** No real classmate outcomes are claimed. See the [Devpost draft](docs/DEVPOST_WRITEUP.md) for the five-student protocol, the distinction between usability and learning, and the evidence still needed.
 
@@ -182,15 +182,16 @@ The readiness test checks the dashboard and vault without JavaScript, a missing 
 
 | Flow | Verified result |
 | --- | --- |
-| Logic | 69/69 local tests passed, including Study Coach OCR, Vault saving and a sweep of offline MCQs for duplicate choices. Three additional no-key intake API tests passed against the production server. |
+| Responsive layout | 84/84 checks across two themes and three viewport widths. Run `npm run test:browser`. |
+| Logic | 75/75 local tests passed, including Study Coach OCR, Vault saving and a sweep of offline MCQs for duplicate choices. Three additional no-key intake API tests passed against the production server. |
 | Subjects | Desktop and mobile tests covered creating a subject, selecting custom chapters and books, generating an exam, reviewing a multilingual sample, renaming and moving records, and displaying a Hindi paper. |
 | Hosted Supabase | An admin-confirmed synthetic student signed in from two independent browsers. The second restored the Class 10 CBSE profile, favorite book, Robotics folder and question. Signing out restored the separate guest vault. Email delivery and Google OAuth were outside this check. |
 | Release scenarios | At 1440×900 and 375×812, the offline run covered a personalized French folder, Class 12 Accountancy with TS Grewal, Class 10 HOTS and the 2022–2026 pattern window. A seeded timed exam scored the three written responses at 2/2, 3/3 and 5/5 and rejected two wrong choices. |
 | Question Intelligence | At 375px and 1440px, a strict SQP paper preserved book preferences and source labels through preview, sharing, submission and review. Tests also verify that stale provider credentials cannot enable network calls. |
 | Judge tour | 84 layout checks passed across six viewport and theme combinations. The tour supports Back, Skip and Escape. Browser error and dialog listeners recorded no errors. |
-| Evaluation Lab | All ten cases ran in both themes. The architecture selector changed the detail panel. A temporary pilot observation survived a reload and was removed in the isolated browser profile. |
+| Evaluation Lab | All eleven cases ran in both themes. The architecture selector changed the detail panel. A temporary pilot observation survived a reload and was removed in the isolated browser profile. |
 | Print isolation | The A4 teacher export from dark mode retained OR choices and KaTeX, hid the tour and app controls, and began the key on the page after the last question. |
-| Server rendering | With JavaScript disabled, the dashboard and all 38 vault cards were visible. |
+| Server rendering | With JavaScript disabled, the dashboard and all 40 vault cards were visible. |
 | Backups and privacy | Blank batch recovery, JSON merge and replacement, and malformed input handling passed. Intake and generation used no model credentials. Grading stayed in the browser. |
 | Navigation and layout | The mobile drawer opens and closes with Escape. Long worksheet filenames wrap within the dropzone. |
 | Smart intake | Empty paste and unsupported worksheet files show inline guidance. Sample packs parsed three questions each. Repeated imports skipped duplicates. Simulated speech recognition, the unsupported-browser fallback and pasted text all reached the vault. |
@@ -206,9 +207,9 @@ Browser tests emulate touch viewports and speech recognition. Physical devices a
 
 ## Demo credentials
 
-No sign-in required. Ayaan is a sample Class 10 CBSE profile. Try searching for “discriminant”, then try Study mode. Import “How does a convex lens form an image?” to see a new Physics batch.
+No sign-in required. Choose **Try 1-Click Judge Demo (Class 10 Sample)** to explore the Demo Student workspace, or enter your name, class and board to start with an empty personal vault. Try searching for “discriminant”, then try Study mode. Import “How does a convex lens form an image?” to see a new Physics batch.
 
-Guest data belongs to the current browser origin. Clearing the site's storage erases added questions, attempts and test history, then restores the sample set on reload. Use sample content on shared devices.
+Guest data belongs to the current browser origin. Clearing the site's storage erases added questions, attempts and test history, then restores the welcome screen on reload. Use sample content on shared devices.
 
 ## Deployment
 

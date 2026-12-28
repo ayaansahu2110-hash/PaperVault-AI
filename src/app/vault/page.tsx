@@ -1,4 +1,5 @@
 "use client";
+import { ChevronDown } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
@@ -216,30 +217,33 @@ function Library({
                       "Source",
                     ][i];
                     return (
-                      <select
-                        className={
-                          "whitespace-nowrap min-w-0 w-full " +
-                          (i === 2 ? "appearance-none pr-9 type-select" : "")
-                        }
-                        key={label}
-                        aria-label={label}
-                        value={filters[i]}
-                        onChange={(e) =>
-                          set(
-                            filters.map((f, j) =>
-                              i === j ? e.target.value : f,
-                            ),
-                          )
-                        }
-                      >
-                        <option value="">{label}</option>
-                        {opts.map((o) => (
-                          <option value={o} key={o}>
-                            {i === 0 ? "Class " : ""}
-                            {o}
-                          </option>
-                        ))}
-                      </select>
+                      <span key={label} className="relative block min-w-0">
+                        <select
+                          className="type-select whitespace-nowrap min-w-0 w-full"
+                          aria-label={label}
+                          value={filters[i]}
+                          onChange={(e) =>
+                            set(
+                              filters.map((f, j) =>
+                                i === j ? e.target.value : f,
+                              ),
+                            )
+                          }
+                        >
+                          <option value="">{label}</option>
+                          {opts.map((o) => (
+                            <option value={o} key={o}>
+                              {i === 0 ? "Class " : ""}
+                              {o}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          aria-hidden
+                          className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+                          size={16}
+                        />
+                      </span>
                     );
                   })}
                 </div>

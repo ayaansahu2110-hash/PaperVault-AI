@@ -38,7 +38,7 @@ import {
 import { StylePanel } from "./StylePanel";
 import { useBooks } from "./useBooks";
 import { styleSchema, styleSummary, tierNames } from "@/lib/paperStyle";
-import { useAccount } from "../account/AccountProvider";
+
 import { useVault } from "../Shell";
 import { useExam } from "./useExam";
 import { BoardPaperPreview } from "./BoardPaperPreview";
@@ -54,12 +54,12 @@ const icons = new Map([
   ["Chemistry", FlaskConical],
   ["Biology", Dna],
 ]);
-export function PaperBuilder({
-  blueprintTour = false,
-}: {
-  blueprintTour?: boolean;
-}) {
-  const profile = useAccount().snapshot?.profile;
+export function PaperBuilder(props: { blueprintTour?: boolean }) {
+  const { identity } = useVault();
+  return <Builder key={identity.class_level + identity.board} {...props} />;
+}
+function Builder({ blueprintTour = false }: { blueprintTour?: boolean }) {
+  const profile = useVault().identity;
   const grade = profile?.class_level ?? 10;
   const { data, restored } = useVault(),
     begin = useExam();
@@ -303,8 +303,8 @@ export function PaperBuilder({
                 </p>
                 {!bySubject.length && (
                   <p className="text-sm text-muted">
-                    No saved questions yet. Use Board Paper Generator in Step 4 to
-                    start with a new chapter. Offline practice uses
+                    No saved questions yet. Use Board Paper Generator in Step 4
+                    to start with a new chapter. Offline practice uses
                     self-contained examples.
                   </p>
                 )}

@@ -26,6 +26,22 @@ interface Fixture {
 // Independently labelled outputs. Order matters for repeats within a batch.
 export const fixtures: Fixture[] = [
   {
+    name: "Accountancy journal entry",
+    grade: 11,
+    input:
+      "Class 11\nJournalise the following transaction: Purchased goods from Ram for Rs. 15,000 on credit and paid Rs. 500 cash for carriage inward.",
+    expected: [
+      [
+        "Journalise the following transaction: Purchased goods from Ram for Rs. 15,000 on credit and paid Rs. 500 cash for carriage inward.",
+        "Accountancy",
+        "Journal Entries",
+        2,
+        "Medium",
+        "Short",
+      ],
+    ],
+  },
+  {
     name: "WhatsApp homework",
     grade: 9,
     input:

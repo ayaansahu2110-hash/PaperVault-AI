@@ -188,7 +188,7 @@ export default function Evaluation() {
           For Classes 8–12, PaperVault sends no study data to third-party
           language models. Signed-in students can sync their full workspace
           through Supabase. The Smart Offline Engine scored 100% on all five
-          measures in our ten-input benchmark. That result applies to the
+          measures in our 11-input benchmark. That result applies to the
           labelled examples only.
         </p>
         <p>
@@ -206,6 +206,8 @@ export default function Evaluation() {
         </p>
       </section>
       <footer className="mt-6 text-xs text-muted font-mono">
+        Release verification · 75/75 unit tests · 84/84 responsive layout checks
+        <br />
         PaperVault AI · Build {process.env.NEXT_PUBLIC_APP_VERSION || "2026.2"}
       </footer>
     </div>

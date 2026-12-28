@@ -52,6 +52,9 @@ export function fingerprint(q: Question) {
     .map((part) =>
       (part ?? "")
         .toLowerCase()
+        .replace(/[’']/g, "")
+        .replace(/^calc\b\.?/, "calculate")
+        .replace(/\bresistantce\b/g, "resistance")
         .replace(/\s+/g, "")
         .replace(/[?.!]+$/, ""),
     )
